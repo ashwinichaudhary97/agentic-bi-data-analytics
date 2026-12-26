@@ -6,6 +6,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.agent_state import DEFAULT_BUDGET, AgentState, check_budget, initial_state
 from src.semantic_refinement import build_refined_context
+from src.verification import verify_final_answer
 
 SYSTEM_PROMPT = """
 You are an autonomous business intelligence and data analytics agent.
@@ -40,6 +41,7 @@ class ExecutionState(AgentState):
     successful_queries: list[str]
     query_results: dict[str, dict]
     analytical_results: list[dict]
+    verification: dict | None
     answer: str
 
 
@@ -73,8 +75,21 @@ def read_query_selection(answer, successful_queries):
     return False, None
 
 
-def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
+def build_agent(
+    model,
+    tools,
+    budget=DEFAULT_BUDGET,
+    *,
+    require_query_id=False,
+    verify_output=False,
+):
     registry = {tool.name: tool for tool in tools}
+
+    if verify_output and require_query_id:
+        raise ValueError("Choose either SQL benchmark or verified business mode")
+
+    if verify_output and "analyze_query_result" not in registry:
+        raise ValueError("Verified mode requires evidence-enabled tools")
     bound_model = model.bind_tools(tools)
 
     system_prompt = SYSTEM_PROMPT
@@ -91,6 +106,28 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
             "execute analyze_query_result using actual SQL evidence. "
             "A hypothetical code example is not a substitute for execution."
         )
+
+    if verify_output:
+        system_prompt += """
+
+Final answer requirements for verified business mode:
+Return a JSON object containing only the key "claims".
+Each claim must contain a source_id and a numeric value.
+For SQL evidence, provide zero-based row_index and exact column.
+For Python evidence, provide the path within the analytical result.
+Optional precision is an integer between zero and six.
+
+Example SQL claim:
+{"source_id":"query_1","row_index":0,"column":"total_orders","value":100}
+
+Example analytical claim:
+{"source_id":"analysis_1","path":["mean"],"value":10.25,"precision":2}
+
+Include all requested numerical results and use actual evidence.
+Do not add free-form explanations or unsupported values.
+If you cannot answer using evidence, return {"claims":[]}.
+The final answer will be rendered and verified by the application.
+"""
 
     def model_node(state):
         reason = check_budget(state, budget)
@@ -422,6 +459,21 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
                 "termination_reason": "insufficient_evidence",
             }
 
+        if verify_output:
+            report = verify_final_answer(
+                str(last_message.content),
+                state["query_results"],
+                state["analytical_results"],
+            )
+
+            return {
+                "answer": report["answer"],
+                "verification": report,
+                "termination_reason": (
+                    "completed" if report["verified"] else "insufficient_evidence"
+                ),
+            }
+
         if require_query_id:
             valid, query_id = read_query_selection(
                 str(last_message.content),
@@ -484,6 +536,7 @@ def run_agent(graph, question, db_id):
             "successful_queries": [],
             "query_results": {},
             "analytical_results": [],
+            "verification": None,
             "answer": "",
         }
     )

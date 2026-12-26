@@ -451,3 +451,77 @@ def test_analytical_state_isolated_between_agent_runs(tmp_path):
     assert not second["analytical_results"]
     assert second["trace"][0]["status"] == "error"
     assert second["termination_reason"] == "insufficient_evidence"
+
+
+def test_agent_verified_business_answer(tmp_path):
+    database = tmp_path / "verification.sqlite"
+
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE sales (amount INTEGER)")
+        connection.executemany(
+            "INSERT INTO sales VALUES (?)",
+            [(10,), (20,), (30,)],
+        )
+
+    tools = build_tools(database, python_analytics=True)
+
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT SUM(amount) AS total FROM sales"},
+                "call_1",
+            ),
+            AIMessage(
+                content=(
+                    '{"claims":[{"source_id":"query_1","row_index":0,"column":"total","value":60}]}'
+                )
+            ),
+        ]
+    )
+
+    result = run_agent(
+        build_agent(model, tools, verify_output=True),
+        "What is total sales amount?",
+        "test",
+    )
+
+    assert result["termination_reason"] == "completed"
+    assert result["verification"]["verified"] is True
+    assert "| total | 60 | query_1 |" in result["answer"]
+
+
+def test_agent_rejects_unverified_business_answer(tmp_path):
+    database = tmp_path / "verification.sqlite"
+
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE sales (amount INTEGER)")
+        connection.execute("INSERT INTO sales VALUES (100)")
+
+    tools = build_tools(database, python_analytics=True)
+
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT SUM(amount) AS total FROM sales"},
+                "call_1",
+            ),
+            AIMessage(
+                content=(
+                    '{"claims":[{"source_id":"query_1",'
+                    '"row_index":0,"column":"total","value":999}]}'
+                )
+            ),
+        ]
+    )
+
+    result = run_agent(
+        build_agent(model, tools, verify_output=True),
+        "What is total sales amount?",
+        "test",
+    )
+
+    assert result["termination_reason"] == "insufficient_evidence"
+    assert result["verification"]["verified"] is False
+    assert "999" not in result["answer"]

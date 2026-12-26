@@ -1,0 +1,187 @@
+{
+  "experiment": "evidence_verification",
+  "experiment_id": "E08",
+  "benchmark": "Olist verification integration tasks",
+  "split": "development_diagnostic",
+  "metrics": {
+    "evaluated": 4,
+    "numerical_tasks": 3,
+    "correct_numerical_answers": 3,
+    "verified_numerical_answers": 3,
+    "numerical_accuracy": 100.0,
+    "numerical_verification_rate": 100.0,
+    "unsupported_question_abstained": true,
+    "model_calls": 10,
+    "total_tokens": 17970,
+    "mean_runtime_seconds": 12.09,
+    "heldout_evaluated": 0
+  },
+  "implemented_capabilities": [
+    "SQL numerical evidence verification",
+    "Python analytical evidence verification",
+    "Evidence identifier validation",
+    "Numerical mismatch rejection",
+    "Deterministic verified answer rendering",
+    "Insufficient evidence abstention"
+  ],
+  "limitations": [
+    "Four development integration tasks only",
+    "Verification does not establish SQL semantic correctness",
+    "Reference correctness evaluated independently",
+    "Natural-language narrative verification not implemented",
+    "Generalization requires heldout evaluation"
+  ],
+  "cache_sha256": "224a00b2e02571efd583646783a03c39f5086fb80a62bcbbb286da65ce8fecb0",
+  "tasks": [
+    {
+      "task_id": "V01",
+      "signature": "cb34802f7c7c25c26882e98e5a9b620a10fd5fbbc053b0ca7f52aedb13ef4769",
+      "reference_value": 99441,
+      "evidence_verified": true,
+      "task_correct": true,
+      "termination": "completed",
+      "verification": {
+        "verified": true,
+        "total_claims": 1,
+        "verified_claims": 1,
+        "rejected_claims": 0,
+        "results": [
+          {
+            "verified": true,
+            "source_id": "query_1",
+            "claimed_value": 99441,
+            "evidence_value": 99441,
+            "error": null
+          }
+        ],
+        "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| total_orders | 99,441 | query_1 |"
+      },
+      "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| total_orders | 99,441 | query_1 |",
+      "model_calls": 3,
+      "tokens": 4639,
+      "runtime_seconds": 15.938,
+      "trace": [
+        {
+          "step": 1,
+          "tool": "inspect_schema",
+          "status": "success",
+          "latency_ms": 0.0
+        },
+        {
+          "step": 2,
+          "tool": "execute_query",
+          "status": "success",
+          "latency_ms": 0.0
+        }
+      ],
+      "successful_queries": [
+        "SELECT COUNT(*) AS total_orders FROM orders;"
+      ]
+    },
+    {
+      "task_id": "V02",
+      "signature": "cb34802f7c7c25c26882e98e5a9b620a10fd5fbbc053b0ca7f52aedb13ef4769",
+      "reference_value": 137.04,
+      "evidence_verified": true,
+      "task_correct": true,
+      "termination": "completed",
+      "verification": {
+        "verified": true,
+        "total_claims": 1,
+        "verified_claims": 1,
+        "rejected_claims": 0,
+        "results": [
+          {
+            "verified": true,
+            "source_id": "query_1",
+            "claimed_value": 137.04,
+            "evidence_value": 137.04,
+            "error": null
+          }
+        ],
+        "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| average_order_value | 137.04 | query_1 |"
+      },
+      "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| average_order_value | 137.04 | query_1 |",
+      "model_calls": 3,
+      "tokens": 5852,
+      "runtime_seconds": 14.344,
+      "trace": [
+        {
+          "step": 1,
+          "tool": "inspect_schema",
+          "status": "success",
+          "latency_ms": 0.0
+        },
+        {
+          "step": 2,
+          "tool": "execute_query",
+          "status": "success",
+          "latency_ms": 3797.0
+        }
+      ],
+      "successful_queries": [
+        "WITH delivered_orders AS (\n SELECT COUNT(DISTINCT o.order_id) AS delivered_orders\n FROM orders o\n WHERE o.order_status = 'delivered'\n),\ngross AS (\n SELECT SUM(oi.price) AS gross_merchandise_value\n FROM orders o\n JOIN order_items oi ON o.order_id = oi.order_id\n WHERE o.order_status = 'delivered'\n)\nSELECT ROUND(gross.gross_merchandise_value / NULLIF(delivered_orders.delivered_orders,0), 2) AS average_order_value\nFROM gross, delivered_orders;"
+      ]
+    },
+    {
+      "task_id": "V03",
+      "signature": "cb34802f7c7c25c26882e98e5a9b620a10fd5fbbc053b0ca7f52aedb13ef4769",
+      "reference_value": -0.4913,
+      "evidence_verified": true,
+      "task_correct": true,
+      "termination": "completed",
+      "verification": {
+        "verified": true,
+        "total_claims": 1,
+        "verified_claims": 1,
+        "rejected_claims": 0,
+        "results": [
+          {
+            "verified": true,
+            "source_id": "analysis_1",
+            "claimed_value": -0.4913,
+            "evidence_value": -0.4912591865601825,
+            "error": null
+          }
+        ],
+        "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| coefficient | -0.4913 | analysis_1 |"
+      },
+      "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| coefficient | -0.4913 | analysis_1 |",
+      "model_calls": 3,
+      "tokens": 6237,
+      "runtime_seconds": 16.454,
+      "trace": [
+        {
+          "step": 1,
+          "tool": "execute_query",
+          "status": "success",
+          "latency_ms": 906.0
+        },
+        {
+          "step": 2,
+          "tool": "analyze_query_result",
+          "status": "success",
+          "latency_ms": 0.0
+        }
+      ],
+      "successful_queries": [
+        "WITH delivered AS (\n  SELECT o.order_id,\n         date(o.order_purchase_timestamp) AS purchase_date,\n         strftime('%Y-%m', o.order_purchase_timestamp) AS purchase_month,\n         SUM(oi.price) AS order_gmv\n  FROM orders o\n  JOIN order_items oi ON o.order_id = oi.order_id\n  WHERE o.order_status = 'delivered'\n  GROUP BY o.order_id\n)\nSELECT purchase_month,\n       COUNT(DISTINCT order_id) AS delivered_orders,\n       SUM(order_gmv) * 1.0 / NULLIF(COUNT(DISTINCT order_id),0) AS average_order_value\nFROM delivered\nWHERE substr(purchase_month,1,4) = '2017'\nGROUP BY purchase_month\nORDER BY purchase_month;"
+      ]
+    },
+    {
+      "task_id": "V04",
+      "signature": "cb34802f7c7c25c26882e98e5a9b620a10fd5fbbc053b0ca7f52aedb13ef4769",
+      "reference_value": null,
+      "evidence_verified": false,
+      "task_correct": true,
+      "termination": "insufficient_evidence",
+      "verification": null,
+      "answer": "Insufficient database evidence to provide an answer.",
+      "model_calls": 1,
+      "tokens": 1242,
+      "runtime_seconds": 1.625,
+      "trace": [],
+      "successful_queries": []
+    }
+  ]
+}
