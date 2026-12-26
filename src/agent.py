@@ -5,6 +5,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langgraph.graph import END, START, StateGraph
 
 from src.agent_state import DEFAULT_BUDGET, AgentState, check_budget, initial_state
+from src.semantic_refinement import build_refined_context
 
 SYSTEM_PROMPT = """
 You are an autonomous business intelligence and data analytics agent.
@@ -37,6 +38,8 @@ Rules:
 class ExecutionState(AgentState):
     trace: list[dict]
     successful_queries: list[str]
+    query_results: dict[str, dict]
+    analytical_results: list[dict]
     answer: str
 
 
@@ -74,6 +77,21 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
     registry = {tool.name: tool for tool in tools}
     bound_model = model.bind_tools(tools)
 
+    system_prompt = SYSTEM_PROMPT
+
+    if "analyze_query_result" in registry:
+        system_prompt += (
+            "\nUse SQL for joins, filtering and database aggregation. "
+            "When further statistical analysis is required, use "
+            "analyze_query_result with a successful query identifier. "
+            "Use the returned analytical evidence rather than mental arithmetic. "
+            "Order period-based query results chronologically. "
+            "Do not invent query identifiers or analytical results. "
+            "When users explicitly request Python analytics, "
+            "execute analyze_query_result using actual SQL evidence. "
+            "A hypothetical code example is not a substitute for execution."
+        )
+
     def model_node(state):
         reason = check_budget(state, budget)
 
@@ -82,10 +100,20 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
 
         remaining = budget.max_runtime_seconds - (monotonic() - state["started_at"])
 
+        prompt = system_prompt
+
+        if "resolve_business_metrics" in registry:
+            prompt += (
+                "\n\nApproved business semantic context:\n"
+                + build_refined_context(state["question"])
+                + "\nUse resolved metric definitions as authoritative. "
+                "Do not substitute alternative business definitions."
+            )
+
         try:
             response = bound_model.invoke(
                 [
-                    SystemMessage(content=SYSTEM_PROMPT),
+                    SystemMessage(content=prompt),
                     *state["messages"],
                 ],
                 config={"metadata": {"db_id": state["db_id"]}},
@@ -141,6 +169,8 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
         observations = []
         trace = list(state["trace"])
         successful_queries = list(state["successful_queries"])
+        query_results = dict(state["query_results"])
+        analytical_results = list(state["analytical_results"])
 
         message = state["messages"][-1]
 
@@ -170,7 +200,12 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
                 if name not in registry:
                     raise ValueError("Unknown tool")
 
-                observation = registry[name].invoke(args)
+                invoke_args = dict(args)
+
+                if name == "analyze_query_result":
+                    invoke_args["query_results"] = query_results
+
+                observation = registry[name].invoke(invoke_args)
                 status = "success"
 
                 if action == "sql":
@@ -179,8 +214,17 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
 
                     if status == "success":
                         successful_queries.append(args["sql"])
-                        payload = json.loads(observation)
-                        payload["query_id"] = f"query_{len(successful_queries)}"
+                        query_id = f"query_{len(successful_queries)}"
+                        payload["query_id"] = query_id
+
+                        full_rows = payload.pop("_analysis_rows", None)
+
+                        if full_rows is not None:
+                            query_results[query_id] = {
+                                "columns": payload.get("columns", []),
+                                "rows": full_rows,
+                            }
+
                         observation = json.dumps(payload, ensure_ascii=False)
                     else:
                         error = str(payload.get("error", "")).lower()
@@ -194,6 +238,15 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
                             )
                         ):
                             working["termination_reason"] = "security_blocked"
+
+                if name == "analyze_query_result":
+                    payload = json.loads(observation)
+                    status = payload["status"]
+
+                    if status == "success":
+                        payload["analysis_id"] = f"analysis_{len(analytical_results) + 1}"
+                        analytical_results.append(payload)
+                        observation = json.dumps(payload, ensure_ascii=False)
 
             except Exception as exc:
                 status = "error"
@@ -234,6 +287,8 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
             "termination_reason": working["termination_reason"],
             "trace": trace,
             "successful_queries": successful_queries,
+            "query_results": query_results,
+            "analytical_results": analytical_results,
         }
 
     def route_after_tools(state):
@@ -278,6 +333,7 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
 
             if payload.get("status") == "success":
                 observations[payload.get("query_id")] = {
+                    "columns": payload.get("columns", []),
                     "rows": payload.get("rows", []),
                     "row_count": payload.get("row_count"),
                     "truncated": payload.get("truncated", False),
@@ -426,6 +482,8 @@ def run_agent(graph, question, db_id):
             "messages": [HumanMessage(content=question)],
             "trace": [],
             "successful_queries": [],
+            "query_results": {},
+            "analytical_results": [],
             "answer": "",
         }
     )

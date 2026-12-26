@@ -27,9 +27,10 @@ def test_sql_execution(tmp_path):
     db = tmp_path / "test.sqlite"
     create_database(db)
 
-    result = execute_sql(db, "SELECT SUM(amount) FROM sales")
+    result = execute_sql(db, "SELECT SUM(amount) AS total FROM sales")
 
     assert result["status"] == "success"
+    assert result["columns"] == ["total"]
     assert result["rows"] == [(60,)]
 
 

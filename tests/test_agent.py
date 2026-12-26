@@ -349,3 +349,105 @@ def test_invalid_evidence_selection_abstains(tools):
     assert result["termination_reason"] == "insufficient_evidence"
     assert result["answer"] == '{"final_query_id": null}'
     assert result["sql_attempts"] == 1
+
+
+def test_sql_python_orchestration_uses_complete_results(tmp_path):
+    database = tmp_path / "analytics.sqlite"
+
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE sales (amount INTEGER)")
+        connection.executemany(
+            "INSERT INTO sales VALUES (?)",
+            [(i,) for i in range(1, 61)],
+        )
+
+    tools = build_tools(database, python_analytics=True)
+
+    analytics_tool = next(tool for tool in tools if tool.name == "analyze_query_result")
+
+    assert (
+        "query_results" not in (analytics_tool.tool_call_schema.model_json_schema()["properties"])
+    )
+
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT amount FROM sales"},
+                "call_1",
+            ),
+            tool_call(
+                "analyze_query_result",
+                {
+                    "query_id": "query_1",
+                    "operation": "summary",
+                    "value_column": "amount",
+                },
+                "call_2",
+            ),
+            AIMessage(content="The total amount is 1830."),
+        ]
+    )
+
+    result = run_agent(
+        build_agent(model, tools),
+        "Summarize sales amounts.",
+        "test",
+    )
+
+    assert result["termination_reason"] == "completed"
+    assert result["sql_attempts"] == 1
+    assert result["tool_calls"] == 2
+
+    analysis = result["analytical_results"][0]
+
+    assert analysis["analysis_id"] == "analysis_1"
+    assert analysis["source_query_id"] == "query_1"
+    assert analysis["input_rows"] == 60
+    assert analysis["result"]["total"] == 1830
+
+    for message in result["messages"]:
+        if getattr(message, "name", None) == "execute_query":
+            assert "_analysis_rows" not in str(message.content)
+
+
+def test_analytical_state_isolated_between_agent_runs(tmp_path):
+    database = tmp_path / "isolated.sqlite"
+
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE sales (amount INTEGER)")
+        connection.execute("INSERT INTO sales VALUES (100)")
+
+    tools = build_tools(database, python_analytics=True)
+
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT amount FROM sales"},
+                "call_1",
+            ),
+            AIMessage(content="Sales amount is 100."),
+            tool_call(
+                "analyze_query_result",
+                {
+                    "query_id": "query_1",
+                    "operation": "summary",
+                    "value_column": "amount",
+                },
+                "call_2",
+            ),
+            AIMessage(content="Insufficient evidence."),
+        ]
+    )
+
+    graph = build_agent(model, tools)
+
+    first = run_agent(graph, "What are sales?", "test")
+    second = run_agent(graph, "Summarize previous sales.", "test")
+
+    assert "query_1" in first["query_results"]
+    assert not second["query_results"]
+    assert not second["analytical_results"]
+    assert second["trace"][0]["status"] == "error"
+    assert second["termination_reason"] == "insufficient_evidence"

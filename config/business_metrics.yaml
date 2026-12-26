@@ -27,7 +27,10 @@ metrics:
 
   delivered_orders:
     name: Delivered orders
-    aliases: [completed deliveries, delivered order count]
+    aliases:
+      - completed deliveries
+      - delivered order count
+      - delivered order counts
     definition: Number of distinct delivered orders.
     grain: order
     unit: count

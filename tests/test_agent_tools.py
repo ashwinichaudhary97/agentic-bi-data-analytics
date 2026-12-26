@@ -51,6 +51,7 @@ def test_execute_query(database):
     result = json.loads(tools["execute_query"].invoke({"sql": "SELECT SUM(amount) FROM sales"}))
 
     assert result["status"] == "success"
+    assert result["columns"] == ["SUM(amount)"]
     assert result["rows"] == [[1830.0]]
     assert result["row_count"] == 1
     assert result["truncated"] is False
@@ -62,6 +63,7 @@ def test_bounded_observation(database):
     result = json.loads(tools["execute_query"].invoke({"sql": "SELECT * FROM sales ORDER BY id"}))
 
     assert result["status"] == "success"
+    assert result["columns"] == ["id", "amount"]
     assert result["row_count"] == 60
     assert len(result["rows"]) == 50
     assert result["truncated"] is True

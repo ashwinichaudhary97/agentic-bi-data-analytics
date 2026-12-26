@@ -1,0 +1,129 @@
+{
+  "experiment": "sql_python_orchestration",
+  "benchmark": "Olist analytical integration tasks",
+  "split": "development_diagnostic",
+  "heldout_evaluated": 0,
+  "selected_configuration": "E07-B",
+  "experiments": {
+    "E07": {
+      "evaluated": 5,
+      "correct_evidence": 2,
+      "evidence_accuracy": 40.0,
+      "model_calls": 18,
+      "analytics_calls": 3,
+      "total_tokens": 26671,
+      "mean_runtime_seconds": 19.819,
+      "cache_sha256": "c4f5418479716c48c1885fdd061665dcb9d73bafa4da03301c56663d1db3afab",
+      "tasks": [
+        {
+          "task_id": "A01",
+          "operation": "summary",
+          "evidence_correct": false,
+          "analytics_calls": 1,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A02",
+          "operation": "growth",
+          "evidence_correct": false,
+          "analytics_calls": 1,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A03",
+          "operation": "contribution",
+          "evidence_correct": false,
+          "analytics_calls": 0,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A04",
+          "operation": "correlation",
+          "evidence_correct": true,
+          "analytics_calls": 1,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A05",
+          "operation": "sql_only",
+          "evidence_correct": true,
+          "analytics_calls": 0,
+          "termination": "completed"
+        }
+      ]
+    },
+    "E07-B": {
+      "evaluated": 5,
+      "correct_evidence": 4,
+      "evidence_accuracy": 80.0,
+      "model_calls": 19,
+      "analytics_calls": 4,
+      "total_tokens": 40011,
+      "mean_runtime_seconds": 21.425,
+      "cache_sha256": "0dfa1df803801e5264487291f2b1dfb8605d9192780a4ddf565953f53f6f9e42",
+      "tasks": [
+        {
+          "task_id": "A01",
+          "operation": "summary",
+          "evidence_correct": false,
+          "analytics_calls": 0,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A02",
+          "operation": "growth",
+          "evidence_correct": true,
+          "analytics_calls": 1,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A03",
+          "operation": "contribution",
+          "evidence_correct": true,
+          "analytics_calls": 2,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A04",
+          "operation": "correlation",
+          "evidence_correct": true,
+          "analytics_calls": 1,
+          "termination": "completed"
+        },
+        {
+          "task_id": "A05",
+          "operation": "sql_only",
+          "evidence_correct": true,
+          "analytics_calls": 0,
+          "termination": "completed"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accuracy_improvement_pp": 40.0,
+    "improved_tasks": [
+      "A02",
+      "A03"
+    ],
+    "regressions": [],
+    "token_increase_percent": 50.02
+  },
+  "implemented_capabilities": [
+    "Shared database execution services",
+    "Structured SQL result metadata",
+    "Deterministic Python analytics",
+    "SQL-to-Python evidence transfer",
+    "Query and analytical evidence identifiers",
+    "Run-local analytical state isolation",
+    "Automatic business semantic grounding"
+  ],
+  "limitations": [
+    "Five integration tasks rather than a general benchmark",
+    "Four tasks explicitly requested Python analytics",
+    "A01 did not invoke the requested Python tool",
+    "Final natural-language claims were not independently verified",
+    "Grounded configuration increased token consumption",
+    "Initial configuration results preserved in cache"
+  ]
+}
