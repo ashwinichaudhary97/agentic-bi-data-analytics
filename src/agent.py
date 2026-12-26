@@ -37,6 +37,7 @@ Rules:
 
 
 class ExecutionState(AgentState):
+    conversation_history: list[dict]
     trace: list[dict]
     successful_queries: list[str]
     query_results: dict[str, dict]
@@ -138,6 +139,17 @@ The final answer will be rendered and verified by the application.
         remaining = budget.max_runtime_seconds - (monotonic() - state["started_at"])
 
         prompt = system_prompt
+
+        if state.get("conversation_history"):
+            prompt += (
+                "\nThe current request may refer to earlier conversation turns. "
+                "Use historical context to resolve references and follow-up questions. "
+                "Current user instructions take precedence over earlier requests. "
+                "Historical answers are context only, not current evidence. "
+                "Previous query and analysis identifiers are not reusable. "
+                "Execute fresh tools to verify every new numerical answer. "
+                "Resolve approved metric definitions for the interpreted question."
+            )
 
         if "resolve_business_metrics" in registry:
             prompt += (
@@ -526,12 +538,25 @@ The final answer will be rendered and verified by the application.
     return graph.compile()
 
 
-def run_agent(graph, question, db_id):
+def run_agent(graph, question, db_id, *, history=None):
     state = initial_state(question, db_id)
+    history = list(history or [])
+
+    message = question
+
+    if history:
+        message = json.dumps(
+            {
+                "prior_turns": history,
+                "current_question": question,
+            },
+            ensure_ascii=False,
+        )
 
     state.update(
         {
-            "messages": [HumanMessage(content=question)],
+            "messages": [HumanMessage(content=message)],
+            "conversation_history": history,
             "trace": [],
             "successful_queries": [],
             "query_results": {},

@@ -525,3 +525,102 @@ def test_agent_rejects_unverified_business_answer(tmp_path):
     assert result["termination_reason"] == "insufficient_evidence"
     assert result["verification"]["verified"] is False
     assert "999" not in result["answer"]
+
+
+def test_persistent_agent_followup_uses_fresh_evidence(tmp_path):
+    from src.sessions import SessionStore, run_session_turn
+
+    database = tmp_path / "sales.sqlite"
+
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE sales (amount INTEGER)")
+        connection.executemany(
+            "INSERT INTO sales VALUES (?)",
+            [(10,), (20,), (30,)],
+        )
+
+    class RecordingModel(ScriptedModel):
+        def __init__(self, responses):
+            super().__init__(responses)
+            self.requests = []
+
+        def invoke(self, messages, **kwargs):
+            self.requests.append(messages)
+            return super().invoke(messages, **kwargs)
+
+    model = RecordingModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT SUM(amount) AS total FROM sales"},
+                "call_1",
+            ),
+            AIMessage(
+                content=(
+                    '{"claims":[{"source_id":"query_1","row_index":0,"column":"total","value":60}]}'
+                )
+            ),
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT AVG(amount) AS average FROM sales"},
+                "call_2",
+            ),
+            AIMessage(
+                content=(
+                    '{"claims":[{"source_id":"query_1",'
+                    '"row_index":0,"column":"average","value":20}]}'
+                )
+            ),
+            AIMessage(
+                content=(
+                    '{"claims":[{"source_id":"query_1",'
+                    '"row_index":0,"column":"average","value":20}]}'
+                )
+            ),
+        ]
+    )
+
+    graph = build_agent(
+        model,
+        build_tools(database, python_analytics=True),
+        verify_output=True,
+    )
+
+    path = tmp_path / "sessions.sqlite3"
+    store = SessionStore(path)
+    session_id = store.create_session("test")
+
+    first = run_session_turn(
+        graph,
+        store,
+        session_id,
+        "What are total sales?",
+        "test",
+    )
+
+    second = run_session_turn(
+        graph,
+        SessionStore(path),
+        session_id,
+        "And the average?",
+        "test",
+    )
+
+    assert first["verification"]["verified"]
+    assert second["verification"]["verified"]
+    assert "What are total sales?" in model.requests[2][1].content
+    assert "And the average?" in model.requests[2][1].content
+    assert second["query_results"]["query_1"]["rows"] == [[20.0]]
+    assert second["sql_attempts"] == 1
+
+    third = run_session_turn(
+        graph,
+        store,
+        session_id,
+        "Repeat the previous answer without executing SQL.",
+        "test",
+    )
+
+    assert third["termination_reason"] == "insufficient_evidence"
+    assert third["query_results"] == {}
+    assert len(store.history(session_id, "test")) == 3

@@ -1,0 +1,141 @@
+{
+  "validation": "persistent_conversation_smoke",
+  "summary": {
+    "evaluated_turns": 2,
+    "correct_turns": 2,
+    "verified_turns": 2,
+    "persistent_history_turns": 2,
+    "new_session_isolated": true,
+    "model_calls": 8,
+    "total_tokens": 15865,
+    "heldout_evaluated": 0
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "question": "What was our GMV in 2017? Return the total in BRL rounded to two decimal places.",
+      "reference": 5962902.01,
+      "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| total_gmv | 5,962,902.01 | query_1 |",
+      "correct": true,
+      "verified": true,
+      "termination": "completed",
+      "stored_context_turns": 0,
+      "fresh_sql_attempts": 1,
+      "successful_queries": [
+        "SELECT SUM(oi.price) AS total_gmv FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status = 'delivered' AND strftime('%Y', o.order_purchase_timestamp) = '2017';"
+      ],
+      "verification": {
+        "verified": true,
+        "total_claims": 1,
+        "verified_claims": 1,
+        "rejected_claims": 0,
+        "results": [
+          {
+            "verified": true,
+            "source_id": "query_1",
+            "claimed_value": 5962902.01,
+            "evidence_value": 5962902.01,
+            "error": null
+          }
+        ],
+        "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| total_gmv | 5,962,902.01 | query_1 |"
+      },
+      "model_calls": 3,
+      "tokens": 5223,
+      "trace": [
+        {
+          "step": 1,
+          "tool": "inspect_schema",
+          "status": "success",
+          "latency_ms": 16.0
+        },
+        {
+          "step": 2,
+          "tool": "execute_query",
+          "status": "success",
+          "latency_ms": 1265.0
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "question": "And in 2018? Use the same metric and precision.",
+      "reference": 7218125.12,
+      "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| gmv_2018 | 7218125.12 | query_2 |",
+      "correct": true,
+      "verified": true,
+      "termination": "completed",
+      "stored_context_turns": 1,
+      "fresh_sql_attempts": 2,
+      "successful_queries": [
+        "SELECT SUM(oi.price) AS gmv_2017 FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE date(o.order_purchase_timestamp) BETWEEN '2017-01-01' AND '2017-12-31';",
+        "SELECT SUM(oi.price) AS gmv_2018 FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered' AND date(o.order_purchase_timestamp) BETWEEN '2018-01-01' AND '2018-12-31';"
+      ],
+      "verification": {
+        "verified": true,
+        "total_claims": 1,
+        "verified_claims": 1,
+        "rejected_claims": 0,
+        "results": [
+          {
+            "verified": true,
+            "source_id": "query_2",
+            "claimed_value": 7218125.12,
+            "evidence_value": 7218125.12,
+            "error": null
+          }
+        ],
+        "answer": "**Verified numerical results**\n\n| Metric / location | Value | Evidence |\n|---|---:|---|\n| gmv_2018 | 7218125.12 | query_2 |"
+      },
+      "model_calls": 5,
+      "tokens": 10642,
+      "trace": [
+        {
+          "step": 1,
+          "tool": "inspect_schema",
+          "status": "success",
+          "latency_ms": 0.0
+        },
+        {
+          "step": 2,
+          "tool": "execute_query",
+          "status": "success",
+          "latency_ms": 1562.0
+        },
+        {
+          "step": 3,
+          "tool": "resolve_business_metrics",
+          "status": "success",
+          "latency_ms": 15.0
+        },
+        {
+          "step": 4,
+          "tool": "execute_query",
+          "status": "success",
+          "latency_ms": 1172.0
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    "Persistent SQLite conversation storage",
+    "Context-aware follow-up questions",
+    "Session and database isolation",
+    "Bounded conversation history",
+    "Conversation reset",
+    "Fresh evidence verification per turn"
+  ],
+  "observations": [
+    "The follow-up inferred GMV from stored conversation context.",
+    "The agent consulted business semantics before its corrected final query.",
+    "An unnecessary intermediate query omitted the delivered-order filter.",
+    "Both final numerical answers matched independent references."
+  ],
+  "limitations": [
+    "Two-turn development integration validation only",
+    "Maximum five retained conversation turns",
+    "Persistence tested by reopening storage and reconstructing the agent",
+    "Mid-execution checkpoint recovery not implemented"
+  ],
+  "cache_sha256": "7433ce0e2a693429610f9824385b6615743b66a1a42e4d0c3af87d685622ef25"
+}
