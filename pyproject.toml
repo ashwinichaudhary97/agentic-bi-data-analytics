@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "openai>=3.76.1",
     "python-dotenv>=1.2.5",
+    "pyyaml>=6.0.5",
 ]
 
 [dependency-groups]

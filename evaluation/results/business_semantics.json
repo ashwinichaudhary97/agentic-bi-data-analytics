@@ -1,0 +1,176 @@
+{
+  "experiment": "business_semantics",
+  "dataset": "Olist Brazilian E-Commerce",
+  "benchmark": "Project-specific executable business tasks",
+  "split": "development",
+  "task_hash": "ab5425c7011cbb6bde80fa1964a4a4c93a306d211e2198f105e97a10d8f2fccf",
+  "configuration": {
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "medium",
+    "max_completion_tokens": 4096,
+    "execution_feedback": false,
+    "reference_timeout_seconds": 120,
+    "prediction_timeout_seconds": 30,
+    "relative_tolerance": 1e-09,
+    "absolute_tolerance": 1e-06,
+    "row_order_sensitive": false,
+    "column_order_sensitive": true,
+    "duplicate_multiplicity_preserved": true
+  },
+  "configurations": {
+    "control": {
+      "semantic_grounding": false,
+      "evaluated": 25,
+      "correct": 6,
+      "execution_accuracy": 24.0,
+      "execution_success": 100.0,
+      "reference_errors": 0,
+      "categories": {
+        "basic_kpi": {
+          "evaluated": 8,
+          "correct": 2,
+          "execution_accuracy": 25.0
+        },
+        "grouped": {
+          "evaluated": 5,
+          "correct": 2,
+          "execution_accuracy": 40.0
+        },
+        "temporal": {
+          "evaluated": 4,
+          "correct": 1,
+          "execution_accuracy": 25.0
+        },
+        "multiple_metrics": {
+          "evaluated": 4,
+          "correct": 1,
+          "execution_accuracy": 25.0
+        },
+        "complex": {
+          "evaluated": 4,
+          "correct": 0,
+          "execution_accuracy": 0.0
+        }
+      },
+      "generation": {
+        "successful_responses": 25,
+        "mean_latency_ms": 1863.14,
+        "median_latency_ms": 1768.07,
+        "prompt_tokens": {
+          "total": 15350,
+          "average": 614,
+          "reported": 25
+        },
+        "completion_tokens": {
+          "total": 5350,
+          "average": 214,
+          "reported": 25
+        },
+        "total_tokens": {
+          "total": 20700,
+          "average": 828,
+          "reported": 25
+        }
+      },
+      "signature": "0c24dcebed6c9624d4b1555f8db8ec8bf7324c66d8f37ce5d603346ac29df116"
+    },
+    "semantic": {
+      "semantic_grounding": true,
+      "evaluated": 25,
+      "correct": 20,
+      "execution_accuracy": 80.0,
+      "execution_success": 100.0,
+      "reference_errors": 0,
+      "categories": {
+        "basic_kpi": {
+          "evaluated": 8,
+          "correct": 6,
+          "execution_accuracy": 75.0
+        },
+        "grouped": {
+          "evaluated": 5,
+          "correct": 5,
+          "execution_accuracy": 100.0
+        },
+        "temporal": {
+          "evaluated": 4,
+          "correct": 3,
+          "execution_accuracy": 75.0
+        },
+        "multiple_metrics": {
+          "evaluated": 4,
+          "correct": 4,
+          "execution_accuracy": 100.0
+        },
+        "complex": {
+          "evaluated": 4,
+          "correct": 2,
+          "execution_accuracy": 50.0
+        }
+      },
+      "generation": {
+        "successful_responses": 25,
+        "mean_latency_ms": 2566.38,
+        "median_latency_ms": 2081.13,
+        "prompt_tokens": {
+          "total": 21370,
+          "average": 854.8,
+          "reported": 25
+        },
+        "completion_tokens": {
+          "total": 9331,
+          "average": 373.24,
+          "reported": 25
+        },
+        "total_tokens": {
+          "total": 30701,
+          "average": 1228.04,
+          "reported": 25
+        }
+      },
+      "signature": "4629c6aeb770f5d15075c62e659fbd045ec5109cef25045ecf392ebc3e902d69"
+    }
+  },
+  "heldout_evaluated": 0,
+  "transitions": {
+    "improved": [
+      "BI002",
+      "BI004",
+      "BI006",
+      "BI008",
+      "BI009",
+      "BI010",
+      "BI012",
+      "BI014",
+      "BI017",
+      "BI018",
+      "BI020",
+      "BI021",
+      "BI024",
+      "BI025"
+    ],
+    "regressed": [],
+    "both_correct": [
+      "BI001",
+      "BI007",
+      "BI011",
+      "BI013",
+      "BI016",
+      "BI019"
+    ],
+    "both_incorrect": [
+      "BI003",
+      "BI005",
+      "BI015",
+      "BI022",
+      "BI023"
+    ]
+  },
+  "limitations": [
+    "Measures adherence to project-specific business definitions.",
+    "Development tasks share the same database.",
+    "Heldout tasks have not been evaluated.",
+    "Control receives no approved metric definitions.",
+    "Not a general-purpose public text-to-SQL benchmark."
+  ]
+}

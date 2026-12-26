@@ -1,0 +1,174 @@
+﻿version: 1
+dataset: olist
+currency: BRL
+
+global_rules:
+  - Use order_purchase_timestamp for purchase-period analysis.
+  - Use customer_unique_id for distinct customer identity.
+  - Never assume customer_id identifies a repeat customer.
+  - Aggregate item, payment and review records to the required grain before joining.
+  - Never directly join multiple one-to-many order tables for monetary aggregation.
+  - Return NULL for undefined ratios with zero denominators.
+  - Do not treat merchandise value or payment value as profit.
+  - Do not infer causation from correlation.
+  - Report missing dates and incomplete observation periods where relevant.
+
+metrics:
+  total_orders:
+    name: Total orders
+    aliases: [order count, number of orders]
+    definition: Number of distinct orders across all statuses.
+    grain: order
+    unit: count
+    tables: [orders]
+    calculation: COUNT(DISTINCT order_id)
+    filters: []
+    dimensions: [year, quarter, month, customer_state, customer_city, order_status]
+
+  delivered_orders:
+    name: Delivered orders
+    aliases: [completed deliveries, delivered order count]
+    definition: Number of distinct delivered orders.
+    grain: order
+    unit: count
+    tables: [orders]
+    calculation: COUNT(DISTINCT order_id)
+    filters: ["order_status = 'delivered'"]
+    dimensions: [year, quarter, month, customer_state, customer_city]
+
+  gross_merchandise_value:
+    name: Gross merchandise value
+    aliases: [GMV, merchandise sales, merchandise revenue]
+    definition: Sum of item prices for delivered orders, excluding freight.
+    grain: order_item
+    unit: BRL
+    tables: [orders, order_items]
+    calculation: SUM(order_items.price)
+    filters: ["orders.order_status = 'delivered'"]
+    dimensions: [year, quarter, month, customer_state, customer_city, product_category, seller]
+
+  freight_value:
+    name: Freight value
+    aliases: [shipping charges, freight charges]
+    definition: Sum of recorded freight charges for delivered order items.
+    grain: order_item
+    unit: BRL
+    tables: [orders, order_items]
+    calculation: SUM(order_items.freight_value)
+    filters: ["orders.order_status = 'delivered'"]
+    dimensions: [year, quarter, month, customer_state, customer_city, product_category, seller]
+
+  average_order_value:
+    name: Average order value
+    aliases: [AOV, average merchandise order value]
+    definition: Delivered merchandise value divided by delivered order count.
+    grain: order
+    unit: BRL
+    tables: [orders, order_items]
+    calculation: gross_merchandise_value / NULLIF(delivered_orders, 0)
+    filters: ["orders.order_status = 'delivered'"]
+    dimensions: [year, quarter, month, customer_state, customer_city]
+
+  unique_customers:
+    name: Unique customers
+    aliases: [distinct customers, customer count]
+    definition: Distinct customer identities associated with orders of any status.
+    grain: customer
+    unit: count
+    tables: [orders, customers]
+    calculation: COUNT(DISTINCT customers.customer_unique_id)
+    filters: []
+    dimensions: [year, quarter, month, customer_state, customer_city, order_status]
+
+  repeat_customer_rate:
+    name: Repeat customer rate
+    aliases: [repeat purchase rate, returning customer rate]
+    definition: Percentage of delivered-order customers with at least two delivered orders within the selected period and group.
+    grain: customer
+    unit: percent
+    tables: [orders, customers]
+    calculation: 100.0 * repeat_customers / NULLIF(delivered_customers, 0)
+    filters: ["orders.order_status = 'delivered'"]
+    dimensions: [year, quarter, month, customer_state, customer_city]
+
+  cancellation_rate:
+    name: Cancellation rate
+    aliases: [cancel rate, canceled order percentage]
+    definition: Percentage of all orders whose status is canceled.
+    grain: order
+    unit: percent
+    tables: [orders]
+    calculation: 100.0 * canceled_orders / NULLIF(total_orders, 0)
+    filters: []
+    dimensions: [year, quarter, month, customer_state, customer_city]
+
+  average_delivery_time:
+    name: Average delivery time
+    aliases: [mean delivery duration, average delivery days]
+    definition: Mean elapsed days from purchase to customer delivery for delivered orders with valid nonnegative durations.
+    grain: order
+    unit: days
+    tables: [orders]
+    calculation: AVG(julianday(order_delivered_customer_date) - julianday(order_purchase_timestamp))
+    filters:
+      - "order_status = 'delivered'"
+      - "julianday(order_delivered_customer_date) >= julianday(order_purchase_timestamp)"
+    dimensions: [year, quarter, month, customer_state, customer_city]
+
+  on_time_delivery_rate:
+    name: On-time delivery rate
+    aliases: [on time delivery percentage, delivery punctuality]
+    definition: Percentage of delivered orders with valid dates delivered on or before the estimated calendar date.
+    grain: order
+    unit: percent
+    tables: [orders]
+    calculation: 100.0 * on_time_deliveries / NULLIF(valid_deliveries, 0)
+    filters:
+      - "order_status = 'delivered'"
+      - "julianday(order_delivered_customer_date) >= julianday(order_purchase_timestamp)"
+      - "date(order_estimated_delivery_date) IS NOT NULL"
+    dimensions: [year, quarter, month, customer_state, customer_city]
+
+  average_review_score:
+    name: Average review score
+    aliases: [mean review rating, average customer rating]
+    definition: Mean valid review score across review records, not across unique orders.
+    grain: review
+    unit: score_1_to_5
+    tables: [orders, order_reviews]
+    calculation: AVG(order_reviews.review_score)
+    filters: ["order_reviews.review_score BETWEEN 1 AND 5"]
+    dimensions: [year, quarter, month, customer_state, customer_city, order_status]
+
+  total_payment_value:
+    name: Total payment value
+    aliases: [recorded payments, payment amount]
+    definition: Sum of recorded payment amounts across all order statuses.
+    grain: payment
+    unit: BRL
+    tables: [orders, order_payments]
+    calculation: SUM(order_payments.payment_value)
+    filters: []
+    dimensions: [year, quarter, month, customer_state, customer_city, payment_method, order_status]
+
+  active_sellers:
+    name: Active sellers
+    aliases: [selling merchants, active merchant count]
+    definition: Distinct sellers associated with delivered order items.
+    grain: seller
+    unit: count
+    tables: [orders, order_items]
+    calculation: COUNT(DISTINCT order_items.seller_id)
+    filters: ["orders.order_status = 'delivered'"]
+    dimensions: [year, quarter, month, product_category]
+
+  units_sold:
+    name: Units sold
+    aliases: [items sold, sales volume]
+    definition: Number of delivered order-item records.
+    grain: order_item
+    unit: count
+    tables: [orders, order_items]
+    calculation: COUNT(*)
+    filters: ["orders.order_status = 'delivered'"]
+    dimensions: [year, quarter, month, customer_state, customer_city, product_category, seller]

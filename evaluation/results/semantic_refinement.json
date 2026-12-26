@@ -1,0 +1,248 @@
+{
+  "experiment": "semantic_refinement",
+  "dataset": "Olist Brazilian E-Commerce",
+  "benchmark": "Project-specific executable business tasks",
+  "split": "development",
+  "task_hash": "ab5425c7011cbb6bde80fa1964a4a4c93a306d211e2198f105e97a10d8f2fccf",
+  "original_report_sha256": "fa58980d93e3b811b436deaaa9c0c4736efc09f9ed581902bf3526d4ea5e348b",
+  "configuration": {
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "medium",
+    "max_completion_tokens": 4096,
+    "execution_feedback": false,
+    "reference_timeout_seconds": 120,
+    "prediction_timeout_seconds": 30,
+    "relative_tolerance": 1e-09,
+    "absolute_tolerance": 1e-06,
+    "row_order_sensitive": false,
+    "column_order_sensitive": true,
+    "duplicates_preserved": true
+  },
+  "refinement": [
+    "Registered metric dependency expansion",
+    "Explicit output granularity and column contract",
+    "Numerical precision instructions",
+    "Calendar-date and elapsed-duration instructions"
+  ],
+  "configurations": {
+    "control": {
+      "evaluated": 25,
+      "correct": 6,
+      "execution_accuracy": 24.0,
+      "execution_success": 100.0,
+      "reference_errors": 0,
+      "categories": {
+        "basic_kpi": {
+          "evaluated": 8,
+          "correct": 2,
+          "execution_accuracy": 25.0
+        },
+        "complex": {
+          "evaluated": 4,
+          "correct": 0,
+          "execution_accuracy": 0.0
+        },
+        "grouped": {
+          "evaluated": 5,
+          "correct": 2,
+          "execution_accuracy": 40.0
+        },
+        "multiple_metrics": {
+          "evaluated": 4,
+          "correct": 1,
+          "execution_accuracy": 25.0
+        },
+        "temporal": {
+          "evaluated": 4,
+          "correct": 1,
+          "execution_accuracy": 25.0
+        }
+      },
+      "generation": {
+        "responses": 25,
+        "usage": {
+          "prompt_tokens": {
+            "total": 15350,
+            "reported": 25,
+            "average": 614
+          },
+          "completion_tokens": {
+            "total": 5350,
+            "reported": 25,
+            "average": 214
+          },
+          "total_tokens": {
+            "total": 20700,
+            "reported": 25,
+            "average": 828
+          }
+        },
+        "mean_latency_ms": 1863.1428,
+        "median_latency_ms": 1768.07,
+        "tokens_per_correct_answer": 3450.0
+      },
+      "signature": "0c24dcebed6c9624d4b1555f8db8ec8bf7324c66d8f37ce5d603346ac29df116"
+    },
+    "semantic": {
+      "evaluated": 25,
+      "correct": 20,
+      "execution_accuracy": 80.0,
+      "execution_success": 100.0,
+      "reference_errors": 0,
+      "categories": {
+        "basic_kpi": {
+          "evaluated": 8,
+          "correct": 6,
+          "execution_accuracy": 75.0
+        },
+        "complex": {
+          "evaluated": 4,
+          "correct": 2,
+          "execution_accuracy": 50.0
+        },
+        "grouped": {
+          "evaluated": 5,
+          "correct": 5,
+          "execution_accuracy": 100.0
+        },
+        "multiple_metrics": {
+          "evaluated": 4,
+          "correct": 4,
+          "execution_accuracy": 100.0
+        },
+        "temporal": {
+          "evaluated": 4,
+          "correct": 3,
+          "execution_accuracy": 75.0
+        }
+      },
+      "generation": {
+        "responses": 25,
+        "usage": {
+          "prompt_tokens": {
+            "total": 21370,
+            "reported": 25,
+            "average": 854.8
+          },
+          "completion_tokens": {
+            "total": 9331,
+            "reported": 25,
+            "average": 373.24
+          },
+          "total_tokens": {
+            "total": 30701,
+            "reported": 25,
+            "average": 1228.04
+          }
+        },
+        "mean_latency_ms": 2566.3772,
+        "median_latency_ms": 2081.13,
+        "tokens_per_correct_answer": 1535.05
+      },
+      "signature": "4629c6aeb770f5d15075c62e659fbd045ec5109cef25045ecf392ebc3e902d69"
+    },
+    "refined": {
+      "evaluated": 25,
+      "correct": 25,
+      "execution_accuracy": 100.0,
+      "execution_success": 100.0,
+      "reference_errors": 0,
+      "categories": {
+        "basic_kpi": {
+          "evaluated": 8,
+          "correct": 8,
+          "execution_accuracy": 100.0
+        },
+        "complex": {
+          "evaluated": 4,
+          "correct": 4,
+          "execution_accuracy": 100.0
+        },
+        "grouped": {
+          "evaluated": 5,
+          "correct": 5,
+          "execution_accuracy": 100.0
+        },
+        "multiple_metrics": {
+          "evaluated": 4,
+          "correct": 4,
+          "execution_accuracy": 100.0
+        },
+        "temporal": {
+          "evaluated": 4,
+          "correct": 4,
+          "execution_accuracy": 100.0
+        }
+      },
+      "generation": {
+        "responses": 25,
+        "usage": {
+          "prompt_tokens": {
+            "total": 25814,
+            "reported": 25,
+            "average": 1032.56
+          },
+          "completion_tokens": {
+            "total": 8558,
+            "reported": 25,
+            "average": 342.32
+          },
+          "total_tokens": {
+            "total": 34372,
+            "reported": 25,
+            "average": 1374.88
+          }
+        },
+        "mean_latency_ms": 2170.4532,
+        "median_latency_ms": 1946.24,
+        "tokens_per_correct_answer": 1374.88
+      },
+      "signature": "ffcf94e2a4346f981b2bc23a77f50d1b81d91f27584be96ca897825b5461987e"
+    }
+  },
+  "transitions_semantic_to_refined": {
+    "recovered": [
+      "BI003",
+      "BI005",
+      "BI015",
+      "BI022",
+      "BI023"
+    ],
+    "regressed": [],
+    "both_correct": [
+      "BI001",
+      "BI002",
+      "BI004",
+      "BI006",
+      "BI007",
+      "BI008",
+      "BI009",
+      "BI010",
+      "BI011",
+      "BI012",
+      "BI013",
+      "BI014",
+      "BI016",
+      "BI017",
+      "BI018",
+      "BI019",
+      "BI020",
+      "BI021",
+      "BI024",
+      "BI025"
+    ],
+    "both_incorrect": []
+  },
+  "absolute_improvement_over_control_pp": 76.0,
+  "absolute_improvement_over_semantic_pp": 20.0,
+  "selected_configuration": "refined",
+  "heldout_evaluated": 0,
+  "limitations": [
+    "Project-specific business definitions",
+    "Development questions informed semantic refinement",
+    "No heldout performance claim",
+    "Single database",
+    "Single generation run per configuration",
+    "Combined refinement rather than isolated ablations"
+  ]
+}
