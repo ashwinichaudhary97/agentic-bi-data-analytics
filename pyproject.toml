@@ -1,0 +1,22 @@
+[project]
+name = "agentic-bi-data-analytics"
+version = "0.1.0"
+description = "Autonomous business intelligence and data analytics using SQL, Python and agentic AI."
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
