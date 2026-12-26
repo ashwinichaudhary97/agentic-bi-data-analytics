@@ -1,0 +1,228 @@
+{
+  "experiment": "execution_feedback",
+  "benchmark": "BIRD Mini-Dev SQLite",
+  "split": "development",
+  "split_sha256": "461e746b27db1bcdddc701b49d36985f984c6995829bb96c8d06c7f677658da2",
+  "configuration": {
+    "provider": "Qubrid",
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "medium",
+    "max_completion_tokens": 4096,
+    "system_prompt": "You are a SQLite SQL expert. Generate a single read-only SQL query that answers the question using the supplied database schema and evidence. Return only SQL, without explanations or Markdown.",
+    "schema_context": "Question-aware table and column ranking, relevance-filtered descriptions, preserved identifiers and relationships, bounded database value grounding",
+    "question_evidence": true,
+    "execution_feedback": true,
+    "initial_predictions": "schema_linking",
+    "max_repairs": 2,
+    "repair_request_budget": 18,
+    "repair_policy": "Execution-error-triggered correction; successful queries unchanged; security and resource failures blocked"
+  },
+  "metrics": {
+    "evaluated": 200,
+    "scorable": 200,
+    "reference_errors": 0,
+    "correct": 88,
+    "execution_accuracy": 44.0,
+    "execution_success": 98.0
+  },
+  "database_performance": {
+    "california_schools": {
+      "count": 20,
+      "correct": 5,
+      "execution_accuracy": 25.0
+    },
+    "card_games": {
+      "count": 28,
+      "correct": 12,
+      "execution_accuracy": 42.86
+    },
+    "codebase_community": {
+      "count": 12,
+      "correct": 3,
+      "execution_accuracy": 25.0
+    },
+    "debit_card_specializing": {
+      "count": 6,
+      "correct": 4,
+      "execution_accuracy": 66.67
+    },
+    "european_football_2": {
+      "count": 12,
+      "correct": 6,
+      "execution_accuracy": 50.0
+    },
+    "financial": {
+      "count": 18,
+      "correct": 12,
+      "execution_accuracy": 66.67
+    },
+    "formula_1": {
+      "count": 22,
+      "correct": 10,
+      "execution_accuracy": 45.45
+    },
+    "student_club": {
+      "count": 15,
+      "correct": 7,
+      "execution_accuracy": 46.67
+    },
+    "superhero": {
+      "count": 20,
+      "correct": 14,
+      "execution_accuracy": 70.0
+    },
+    "thrombosis_prediction": {
+      "count": 34,
+      "correct": 8,
+      "execution_accuracy": 23.53
+    },
+    "toxicology": {
+      "count": 13,
+      "correct": 7,
+      "execution_accuracy": 53.85
+    }
+  },
+  "difficulty": {
+    "challenging": {
+      "count": 187,
+      "correct": 82,
+      "execution_accuracy": 43.85
+    },
+    "moderate": {
+      "count": 10,
+      "correct": 5,
+      "execution_accuracy": 50.0
+    },
+    "simple": {
+      "count": 3,
+      "correct": 1,
+      "execution_accuracy": 33.33
+    }
+  },
+  "recovery": {
+    "transitions": {
+      "incorrect_preserved": 112,
+      "correct_preserved": 84,
+      "incorrect_to_correct": 4,
+      "execution_recovered": 6,
+      "execution_regression": 1
+    },
+    "termination": {
+      "executed": 196,
+      "blocked": 4
+    },
+    "questions_with_repair_requests": 6,
+    "additional_api_requests": 6,
+    "repaired_questions": [
+      {
+        "question_id": 38,
+        "initial_status": "error",
+        "final_status": "success",
+        "correct": true,
+        "requests": 1,
+        "termination": "executed"
+      },
+      {
+        "question_id": 229,
+        "initial_status": "error",
+        "final_status": "success",
+        "correct": true,
+        "requests": 1,
+        "termination": "executed"
+      },
+      {
+        "question_id": 239,
+        "initial_status": "error",
+        "final_status": "success",
+        "correct": true,
+        "requests": 1,
+        "termination": "executed"
+      },
+      {
+        "question_id": 240,
+        "initial_status": "error",
+        "final_status": "success",
+        "correct": true,
+        "requests": 1,
+        "termination": "executed"
+      },
+      {
+        "question_id": 419,
+        "initial_status": "error",
+        "final_status": "success",
+        "correct": false,
+        "requests": 1,
+        "termination": "executed"
+      },
+      {
+        "question_id": 494,
+        "initial_status": "error",
+        "final_status": "success",
+        "correct": false,
+        "requests": 1,
+        "termination": "executed"
+      }
+    ],
+    "execution_regression_diagnostic": {
+      "question_id": 127,
+      "database": "codebase_community",
+      "sql_unchanged": true,
+      "initial_latency_ms": 29002.88,
+      "final_latency_ms": 30001.42,
+      "timeout_seconds": 30,
+      "repair_requests": 0,
+      "correctness_changed": false,
+      "explanation": "Unchanged SQL exceeded the execution timeout during reevaluation. Runtime variability near the timeout threshold explains the regression."
+    },
+    "blocked_questions": {
+      "reason": "execution_timeout",
+      "question_ids": [
+        36,
+        110,
+        127,
+        152
+      ],
+      "count": 4
+    }
+  },
+  "initial_generation": {
+    "successful_responses": 200,
+    "mean_latency_ms": 3181.07,
+    "median_latency_ms": 2684.65,
+    "total_generation_seconds": 636.21,
+    "prompt_tokens": {
+      "total": 407846,
+      "average": 2039.23,
+      "reported_questions": 200
+    },
+    "completion_tokens": {
+      "total": 106311,
+      "average": 531.55,
+      "reported_questions": 200
+    },
+    "total_tokens": {
+      "total": 514157,
+      "average": 2570.78,
+      "reported_questions": 200
+    }
+  },
+  "repair_generation": {
+    "successful_responses": 6,
+    "prompt_tokens": {
+      "total": 10636,
+      "average": 1772.67,
+      "reported_requests": 6
+    },
+    "completion_tokens": {
+      "total": 4365,
+      "average": 727.5,
+      "reported_requests": 6
+    },
+    "total_tokens": {
+      "total": 15001,
+      "average": 2500.17,
+      "reported_requests": 6
+    },
+    "total_api_latency_seconds": 27.75
+  }
+}
