@@ -1,0 +1,119 @@
+{
+  "experiment": "schema_context",
+  "benchmark": "BIRD Mini-Dev SQLite",
+  "split": "development",
+  "split_sha256": "461e746b27db1bcdddc701b49d36985f984c6995829bb96c8d06c7f677658da2",
+  "configuration": {
+    "provider": "Qubrid",
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "medium",
+    "max_completion_tokens": 4096,
+    "system_prompt": "You are a SQLite SQL expert. Generate a single read-only SQL query that answers the question using the supplied database schema and evidence. Return only SQL, without explanations or Markdown.",
+    "schema_context": "Table names, column names and types, primary keys, foreign keys and BIRD column/value descriptions",
+    "question_evidence": true,
+    "execution_feedback": false
+  },
+  "metrics": {
+    "evaluated": 200,
+    "scorable": 200,
+    "reference_errors": 0,
+    "correct": 73,
+    "execution_accuracy": 36.5,
+    "execution_success": 93.0
+  },
+  "database_performance": {
+    "california_schools": {
+      "count": 20,
+      "correct": 4,
+      "execution_accuracy": 20.0
+    },
+    "card_games": {
+      "count": 28,
+      "correct": 10,
+      "execution_accuracy": 35.71
+    },
+    "codebase_community": {
+      "count": 12,
+      "correct": 5,
+      "execution_accuracy": 41.67
+    },
+    "debit_card_specializing": {
+      "count": 6,
+      "correct": 3,
+      "execution_accuracy": 50.0
+    },
+    "european_football_2": {
+      "count": 12,
+      "correct": 4,
+      "execution_accuracy": 33.33
+    },
+    "financial": {
+      "count": 18,
+      "correct": 6,
+      "execution_accuracy": 33.33
+    },
+    "formula_1": {
+      "count": 22,
+      "correct": 8,
+      "execution_accuracy": 36.36
+    },
+    "student_club": {
+      "count": 15,
+      "correct": 5,
+      "execution_accuracy": 33.33
+    },
+    "superhero": {
+      "count": 20,
+      "correct": 13,
+      "execution_accuracy": 65.0
+    },
+    "thrombosis_prediction": {
+      "count": 34,
+      "correct": 9,
+      "execution_accuracy": 26.47
+    },
+    "toxicology": {
+      "count": 13,
+      "correct": 6,
+      "execution_accuracy": 46.15
+    }
+  },
+  "difficulty": {
+    "challenging": {
+      "count": 187,
+      "correct": 67,
+      "execution_accuracy": 35.83
+    },
+    "moderate": {
+      "count": 10,
+      "correct": 5,
+      "execution_accuracy": 50.0
+    },
+    "simple": {
+      "count": 3,
+      "correct": 1,
+      "execution_accuracy": 33.33
+    }
+  },
+  "generation": {
+    "successful_responses": 200,
+    "mean_latency_ms": 4180.58,
+    "median_latency_ms": 3039.2,
+    "total_generation_seconds": 836.12,
+    "prompt_tokens": {
+      "total": 480486,
+      "average": 2402.43,
+      "reported_questions": 200
+    },
+    "completion_tokens": {
+      "total": 112663,
+      "average": 563.32,
+      "reported_questions": 200
+    },
+    "total_tokens": {
+      "total": 593149,
+      "average": 2965.74,
+      "reported_questions": 200
+    }
+  }
+}

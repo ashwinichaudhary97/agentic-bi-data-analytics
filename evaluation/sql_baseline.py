@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from evaluation.evaluate import BIRD, DATA, load_jsonl
+from evaluation.schema_context import get_enriched_schema
+from evaluation.schema_linking import get_linked_schema
 
 SYSTEM_PROMPT = (
     "You are a SQLite SQL expert. Generate a single read-only SQL query "
@@ -102,6 +104,11 @@ def main():
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--max-new", type=int, default=10)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--schema-mode",
+        choices=("baseline", "enriched", "linked"),
+        default="baseline",
+    )
     args = parser.parse_args()
 
     if not 1 <= args.limit <= 200:
@@ -131,6 +138,8 @@ def main():
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
+    schema_provider = get_schema if args.schema_mode == "baseline" else get_enriched_schema
+
     completed = set()
 
     if args.output.exists():
@@ -143,11 +152,15 @@ def main():
             if row["model"] != model:
                 raise ValueError("Cached predictions use a different model")
 
+            if row.get("schema_mode", "baseline") != args.schema_mode:
+                raise ValueError("Cached predictions use a different schema mode")
+
             completed.add(qid)
 
     pending = [qid for qid in ids if qid not in completed]
     pending = pending[: args.max_new]
 
+    print(f"Schema mode: {args.schema_mode}")
     print(f"Target questions: {len(ids)}")
     print(f"Previously completed: {len(set(ids) & completed)}")
     print(f"New API requests planned: {len(pending)}")
@@ -161,9 +174,16 @@ def main():
                 client,
                 model,
                 record,
-                get_schema(databases[record["db_id"]]),
+                get_linked_schema(
+                    databases[record["db_id"]],
+                    record["question"],
+                    record.get("evidence", ""),
+                )
+                if args.schema_mode == "linked"
+                else schema_provider(databases[record["db_id"]]),
             )
 
+            result["schema_mode"] = args.schema_mode
             file.write(json.dumps(result) + "\n")
             file.flush()
 
