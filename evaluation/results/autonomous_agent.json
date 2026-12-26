@@ -1,0 +1,557 @@
+{
+  "experiment": "autonomous_agent",
+  "experiment_id": "E05",
+  "dataset": "BIRD Mini-Dev SQLite",
+  "split": "development",
+  "sample_type": "failure-enriched diagnostic",
+  "selection_seed": 42,
+  "selection_sha256": "f77aa4c90ae63badafbbd477bbba1615d99c4a78b3e054ec335649ea78892baa",
+  "selection": [
+    {
+      "question_id": 468,
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 100,
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 38,
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 210,
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 199,
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 111,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 68,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 453,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 44,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 428,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 330,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 29,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 378,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 259,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 10,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 9,
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success"
+    },
+    {
+      "question_id": 36,
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout"
+    },
+    {
+      "question_id": 110,
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout"
+    },
+    {
+      "question_id": 127,
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout"
+    },
+    {
+      "question_id": 152,
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout"
+    }
+  ],
+  "configuration": {
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "medium",
+    "architecture": "LangGraph autonomous agent",
+    "business_semantics": false,
+    "budget": {
+      "max_model_calls": 8,
+      "max_tool_calls": 12,
+      "max_sql_attempts": 4,
+      "max_total_tokens": 32000,
+      "max_runtime_seconds": 180.0,
+      "sql_timeout_seconds": 30.0,
+      "max_completion_tokens": 4096
+    },
+    "final_evidence": "executed query identifier",
+    "run_signature": "3c758d10b2b512bc3b7d18307d767ac8f493814cce993f5038b0ae9ef43e0bca"
+  },
+  "original_v1_pilot": {
+    "evaluated": 3,
+    "baseline_correct": 1,
+    "agent_correct": 2,
+    "baseline_accuracy": 0.3333333333333333,
+    "agent_accuracy": 0.6666666666666666,
+    "execution_success": 0.6666666666666666,
+    "improvements": 1,
+    "regressions": 0,
+    "model_calls": 10,
+    "total_tokens": 29862,
+    "usage_missing": 0,
+    "mean_runtime_seconds": 17.703333333333333
+  },
+  "selected_v2": {
+    "evaluated": 20,
+    "baseline_correct": 5,
+    "agent_correct": 8,
+    "baseline_accuracy": 0.25,
+    "agent_accuracy": 0.4,
+    "execution_success": 0.7,
+    "improvements": 3,
+    "regressions": 0,
+    "model_calls": 84,
+    "total_tokens": 253130,
+    "usage_missing": 0,
+    "mean_runtime_seconds": 33.855450000000005
+  },
+  "categories": {
+    "executable_incorrect": {
+      "evaluated": 11,
+      "baseline_correct": 0,
+      "agent_correct": 1,
+      "baseline_accuracy": 0.0,
+      "agent_accuracy": 0.09090909090909091,
+      "execution_success": 0.6363636363636364,
+      "improvements": 1,
+      "regressions": 0,
+      "model_calls": 48,
+      "total_tokens": 146733,
+      "usage_missing": 0,
+      "mean_runtime_seconds": 26.595000000000002
+    },
+    "previous_timeout": {
+      "evaluated": 4,
+      "baseline_correct": 0,
+      "agent_correct": 2,
+      "baseline_accuracy": 0.0,
+      "agent_accuracy": 0.5,
+      "execution_success": 0.5,
+      "improvements": 2,
+      "regressions": 0,
+      "model_calls": 19,
+      "total_tokens": 59874,
+      "usage_missing": 0,
+      "mean_runtime_seconds": 74.473
+    },
+    "previously_correct": {
+      "evaluated": 5,
+      "baseline_correct": 5,
+      "agent_correct": 5,
+      "baseline_accuracy": 1.0,
+      "agent_accuracy": 1.0,
+      "execution_success": 1.0,
+      "improvements": 0,
+      "regressions": 0,
+      "model_calls": 17,
+      "total_tokens": 46523,
+      "usage_missing": 0,
+      "mean_runtime_seconds": 17.3344
+    }
+  },
+  "absolute_accuracy_improvement_pp": 15.0,
+  "relative_accuracy_improvement_pct": 60.0,
+  "baseline_execution_success": 0.8,
+  "total_tool_calls": 64,
+  "total_sql_attempts": 44,
+  "tokens_per_correct_answer": 31641.25,
+  "execution_statuses": {
+    "success": 14,
+    "no_valid_final_sql": 6
+  },
+  "termination_reasons": {
+    "completed": 15,
+    "sql_attempt_limit": 4,
+    "provider_error": 1
+  },
+  "failure_diagnostics": {
+    "Q44": "Unmatched identifier exploration exhausted SQL budget.",
+    "Q10": "Zero-padded identifier grounding failure.",
+    "Q9": "Leading-zero mismatch discovered after SQL budget exhausted.",
+    "Q110": "Repeated empty-result exploration exhausted SQL budget.",
+    "Q428": "Empty final response after successful SQL execution.",
+    "Q152": "SQL timeout followed by unspecified provider failure."
+  },
+  "question_results": [
+    {
+      "question_id": 468,
+      "db_id": "toxicology",
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 3634,
+      "runtime_seconds": 13.969
+    },
+    {
+      "question_id": 111,
+      "db_id": "card_games",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 10134,
+      "runtime_seconds": 14.875
+    },
+    {
+      "question_id": 36,
+      "db_id": "california_schools",
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 4,
+      "tool_calls": 3,
+      "sql_attempts": 2,
+      "total_tokens": 15696,
+      "runtime_seconds": 21.532
+    },
+    {
+      "question_id": 100,
+      "db_id": "card_games",
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 10063,
+      "runtime_seconds": 14.219
+    },
+    {
+      "question_id": 38,
+      "db_id": "california_schools",
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 5,
+      "tool_calls": 4,
+      "sql_attempts": 3,
+      "total_tokens": 21321,
+      "runtime_seconds": 26.797
+    },
+    {
+      "question_id": 210,
+      "db_id": "financial",
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 5654,
+      "runtime_seconds": 17.437
+    },
+    {
+      "question_id": 199,
+      "db_id": "financial",
+      "category": "previously_correct",
+      "baseline_correct": true,
+      "baseline_status": "success",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 5851,
+      "runtime_seconds": 14.25
+    },
+    {
+      "question_id": 68,
+      "db_id": "card_games",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 4,
+      "tool_calls": 3,
+      "sql_attempts": 2,
+      "total_tokens": 15788,
+      "runtime_seconds": 22.297
+    },
+    {
+      "question_id": 453,
+      "db_id": "thrombosis_prediction",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 4,
+      "tool_calls": 3,
+      "sql_attempts": 2,
+      "total_tokens": 9065,
+      "runtime_seconds": 30.671
+    },
+    {
+      "question_id": 44,
+      "db_id": "california_schools",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "no_valid_final_sql",
+      "termination_reason": "sql_attempt_limit",
+      "model_calls": 6,
+      "tool_calls": 5,
+      "sql_attempts": 4,
+      "total_tokens": 21087,
+      "runtime_seconds": 34.656
+    },
+    {
+      "question_id": 428,
+      "db_id": "thrombosis_prediction",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "no_valid_final_sql",
+      "termination_reason": "completed",
+      "model_calls": 5,
+      "tool_calls": 4,
+      "sql_attempts": 3,
+      "total_tokens": 11474,
+      "runtime_seconds": 47.219
+    },
+    {
+      "question_id": 330,
+      "db_id": "student_club",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 4,
+      "tool_calls": 3,
+      "sql_attempts": 2,
+      "total_tokens": 8866,
+      "runtime_seconds": 24.843
+    },
+    {
+      "question_id": 29,
+      "db_id": "california_schools",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 9372,
+      "runtime_seconds": 15.062
+    },
+    {
+      "question_id": 378,
+      "db_id": "superhero",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 5519,
+      "runtime_seconds": 13.813
+    },
+    {
+      "question_id": 259,
+      "db_id": "formula_1",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 4,
+      "tool_calls": 3,
+      "sql_attempts": 2,
+      "total_tokens": 11569,
+      "runtime_seconds": 21.141
+    },
+    {
+      "question_id": 10,
+      "db_id": "california_schools",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "no_valid_final_sql",
+      "termination_reason": "sql_attempt_limit",
+      "model_calls": 6,
+      "tool_calls": 5,
+      "sql_attempts": 4,
+      "total_tokens": 21492,
+      "runtime_seconds": 33.703
+    },
+    {
+      "question_id": 9,
+      "db_id": "california_schools",
+      "category": "executable_incorrect",
+      "baseline_correct": false,
+      "baseline_status": "success",
+      "correct": false,
+      "status": "no_valid_final_sql",
+      "termination_reason": "sql_attempt_limit",
+      "model_calls": 6,
+      "tool_calls": 5,
+      "sql_attempts": 4,
+      "total_tokens": 22367,
+      "runtime_seconds": 34.265
+    },
+    {
+      "question_id": 110,
+      "db_id": "card_games",
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout",
+      "correct": false,
+      "status": "no_valid_final_sql",
+      "termination_reason": "sql_attempt_limit",
+      "model_calls": 6,
+      "tool_calls": 5,
+      "sql_attempts": 4,
+      "total_tokens": 26397,
+      "runtime_seconds": 52.812
+    },
+    {
+      "question_id": 127,
+      "db_id": "codebase_community",
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout",
+      "correct": true,
+      "status": "success",
+      "termination_reason": "completed",
+      "model_calls": 6,
+      "tool_calls": 5,
+      "sql_attempts": 4,
+      "total_tokens": 15721,
+      "runtime_seconds": 89.766
+    },
+    {
+      "question_id": 152,
+      "db_id": "debit_card_specializing",
+      "category": "previous_timeout",
+      "baseline_correct": false,
+      "baseline_status": "timeout",
+      "correct": false,
+      "status": "no_valid_final_sql",
+      "termination_reason": "provider_error",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "sql_attempts": 1,
+      "total_tokens": 2060,
+      "runtime_seconds": 133.782
+    }
+  ],
+  "heldout_questions_evaluated": 0,
+  "limitations": [
+    "Diagnostic sample deliberately overrepresents baseline failures.",
+    "Not representative of full BIRD benchmark performance.",
+    "Single run per question under selected configuration.",
+    "Measures final SQL execution accuracy, not natural-language answer quality.",
+    "Provider failure retained in evaluation denominator.",
+    "No causal isolation of individual architectural changes.",
+    "Model call counts include failed invocation attempts.",
+    "Reported token totals exclude unreported failed-request consumption.",
+    "Full development evaluation deferred."
+  ]
+}
