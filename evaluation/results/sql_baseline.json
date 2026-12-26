@@ -1,0 +1,118 @@
+{
+  "experiment": "sql_baseline",
+  "benchmark": "BIRD Mini-Dev SQLite",
+  "split": "development",
+  "split_sha256": "461e746b27db1bcdddc701b49d36985f984c6995829bb96c8d06c7f677658da2",
+  "configuration": {
+    "provider": "Qubrid",
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "medium",
+    "max_completion_tokens": 4096,
+    "system_prompt": "You are a SQLite SQL expert. Generate a single read-only SQL query that answers the question using the supplied database schema and evidence. Return only SQL, without explanations or Markdown.",
+    "schema_context": "Table names, column names and types",
+    "question_evidence": true,
+    "execution_feedback": false
+  },
+  "metrics": {
+    "evaluated": 200,
+    "scorable": 200,
+    "reference_errors": 0,
+    "correct": 53,
+    "execution_accuracy": 26.5,
+    "execution_success": 94.0,
+    "difficulty": {
+      "challenging": {
+        "count": 187,
+        "execution_accuracy": 26.74
+      },
+      "moderate": {
+        "count": 10,
+        "execution_accuracy": 20.0
+      },
+      "simple": {
+        "count": 3,
+        "execution_accuracy": 33.33
+      }
+    }
+  },
+  "database_performance": {
+    "california_schools": {
+      "questions": 20,
+      "correct": 2,
+      "execution_accuracy": 10.0
+    },
+    "card_games": {
+      "questions": 28,
+      "correct": 9,
+      "execution_accuracy": 32.14
+    },
+    "codebase_community": {
+      "questions": 12,
+      "correct": 5,
+      "execution_accuracy": 41.67
+    },
+    "debit_card_specializing": {
+      "questions": 6,
+      "correct": 3,
+      "execution_accuracy": 50.0
+    },
+    "european_football_2": {
+      "questions": 12,
+      "correct": 4,
+      "execution_accuracy": 33.33
+    },
+    "financial": {
+      "questions": 18,
+      "correct": 4,
+      "execution_accuracy": 22.22
+    },
+    "formula_1": {
+      "questions": 22,
+      "correct": 6,
+      "execution_accuracy": 27.27
+    },
+    "student_club": {
+      "questions": 15,
+      "correct": 5,
+      "execution_accuracy": 33.33
+    },
+    "superhero": {
+      "questions": 20,
+      "correct": 4,
+      "execution_accuracy": 20.0
+    },
+    "thrombosis_prediction": {
+      "questions": 34,
+      "correct": 8,
+      "execution_accuracy": 23.53
+    },
+    "toxicology": {
+      "questions": 13,
+      "correct": 3,
+      "execution_accuracy": 23.08
+    }
+  },
+  "generation": {
+    "successful_responses": 200,
+    "mean_latency_ms": 3193.15,
+    "median_latency_ms": 2717.47,
+    "total_generation_seconds": 638.63,
+    "token_usage": {
+      "prompt_tokens": {
+        "total": 143297,
+        "average": 716.49,
+        "reported_questions": 200
+      },
+      "completion_tokens": {
+        "total": 114934,
+        "average": 574.67,
+        "reported_questions": 200
+      },
+      "total_tokens": {
+        "total": 258231,
+        "average": 1291.15,
+        "reported_questions": 200
+      }
+    }
+  }
+}

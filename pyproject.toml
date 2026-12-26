@@ -3,7 +3,10 @@ name = "agentic-bi-data-analytics"
 version = "0.1.0"
 description = "Autonomous business intelligence and data analytics using SQL, Python and agentic AI."
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "openai>=3.76.1",
+    "python-dotenv>=1.2.5",
+]
 
 [dependency-groups]
 dev = [
