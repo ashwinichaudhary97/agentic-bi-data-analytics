@@ -1,0 +1,96 @@
+{
+  "experiment": "evidence_aware_finalization",
+  "benchmark": "BIRD Mini-Dev SQLite",
+  "split": "development_diagnostic",
+  "diagnostic_questions": 20,
+  "heldout_evaluated": 0,
+  "selected_configuration": "E06-C",
+  "experiments": {
+    "E05": {
+      "evaluated": 20,
+      "correct": 8,
+      "execution_accuracy": 40.0,
+      "execution_success": 70.0,
+      "model_calls": 84,
+      "total_tokens": 253130,
+      "mean_runtime_seconds": 33.8555,
+      "termination": {
+        "completed": 15,
+        "sql_attempt_limit": 4,
+        "provider_error": 1
+      },
+      "missing_final_sql": 6,
+      "cache_sha256": "7393a9db416fe736b201a11c1ba560d7a6fd96323f3a3955615a651e7d930159"
+    },
+    "E06-A": {
+      "evaluated": 20,
+      "correct": 7,
+      "execution_accuracy": 35.0,
+      "execution_success": 85.0,
+      "model_calls": 82,
+      "total_tokens": 229975,
+      "mean_runtime_seconds": 24.7976,
+      "termination": {
+        "completed": 17,
+        "sql_attempt_limit": 3
+      },
+      "missing_final_sql": 3,
+      "cache_sha256": "6dfb2cf8626deacee21d84fb5f2b95ff2a4b01ec38fe145dbb31377f0e9daf85"
+    },
+    "E06-B": {
+      "evaluated": 20,
+      "correct": 6,
+      "execution_accuracy": 30.0,
+      "execution_success": 65.0,
+      "model_calls": 87,
+      "total_tokens": 281786,
+      "mean_runtime_seconds": 26.7195,
+      "termination": {
+        "completed": 15,
+        "sql_attempt_limit": 5
+      },
+      "missing_final_sql": 7,
+      "cache_sha256": "1be0df28a77c1379d1d3195421bbaf48d106d6194b9563865a90ce1f8e7a6a97"
+    },
+    "E06-C": {
+      "evaluated": 20,
+      "correct": 11,
+      "execution_accuracy": 55.0,
+      "execution_success": 75.0,
+      "model_calls": 81,
+      "total_tokens": 221603,
+      "mean_runtime_seconds": 22.9836,
+      "termination": {
+        "completed": 15,
+        "insufficient_evidence": 4,
+        "security_blocked": 1
+      },
+      "missing_final_sql": 5,
+      "cache_sha256": "30a37791c34185f0a89b7d93253b32b76504654b59785472b56cbac23e1aef93"
+    }
+  },
+  "comparison_against_E05": {
+    "accuracy_improvement_pp": 15.0,
+    "improved_question_ids": [
+      "428",
+      "29",
+      "10"
+    ],
+    "regressed_question_ids": [],
+    "relative_token_reduction_percent": 12.45
+  },
+  "architectural_changes": [
+    "Dedicated evidence selection node",
+    "Tool-free finalization",
+    "Shared query ID validation",
+    "Finalization within existing execution budgets",
+    "Explicit abstention for invalid evidence"
+  ],
+  "limitations": [
+    "Small failure-heavy diagnostic development subset",
+    "Configuration selected using development results",
+    "Successful SQL execution does not establish correctness",
+    "Business-facing finalization requires further validation",
+    "Heldout performance remains unmeasured"
+  ]
+}

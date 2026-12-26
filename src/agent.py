@@ -40,7 +40,37 @@ class ExecutionState(AgentState):
     answer: str
 
 
-def build_agent(model, tools, budget=DEFAULT_BUDGET):
+def read_query_selection(answer, successful_queries):
+    text = answer.strip()
+
+    if text.startswith("```") and text.endswith("```"):
+        text = "\n".join(text.splitlines()[1:-1])
+
+    try:
+        payload = json.loads(text)
+    except (TypeError, ValueError):
+        return False, None
+
+    if not isinstance(payload, dict):
+        return False, None
+
+    if "final_query_id" not in payload:
+        return False, None
+
+    query_id = payload["final_query_id"]
+
+    if query_id is None:
+        return True, None
+
+    valid_ids = {f"query_{index}" for index in range(1, len(successful_queries) + 1)}
+
+    if isinstance(query_id, str) and query_id in valid_ids:
+        return True, query_id
+
+    return False, None
+
+
+def build_agent(model, tools, budget=DEFAULT_BUDGET, *, require_query_id=False):
     registry = {tool.name: tool for tool in tools}
     bound_model = model.bind_tools(tools)
 
@@ -94,6 +124,15 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET):
 
         if isinstance(message, AIMessage) and message.tool_calls:
             return "tools"
+
+        if require_query_id and state["successful_queries"]:
+            valid, _ = read_query_selection(
+                str(message.content),
+                state["successful_queries"],
+            )
+
+            if not valid:
+                return "select_evidence"
 
         return "finalize"
 
@@ -198,10 +237,118 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET):
         }
 
     def route_after_tools(state):
-        if state["termination_reason"]:
+        reason = state["termination_reason"]
+
+        if require_query_id and state["successful_queries"]:
+            if reason in ("sql_attempt_limit", "tool_call_limit"):
+                return "select_evidence"
+
+            if not reason and (
+                state["sql_attempts"] >= budget.max_sql_attempts
+                or state["tool_calls"] >= budget.max_tool_calls
+                or state["model_calls"] >= budget.max_model_calls - 1
+            ):
+                return "select_evidence"
+
+        if reason:
             return "finalize"
 
         return "model"
+
+    def select_evidence(state):
+        working = {**state, "termination_reason": None}
+        reason = check_budget(working, budget)
+
+        if reason:
+            return {"termination_reason": reason}
+
+        observations = {}
+
+        for message in state["messages"]:
+            if not isinstance(message, ToolMessage):
+                continue
+
+            if message.name != "execute_query":
+                continue
+
+            try:
+                payload = json.loads(message.content)
+            except (TypeError, ValueError):
+                continue
+
+            if payload.get("status") == "success":
+                observations[payload.get("query_id")] = {
+                    "rows": payload.get("rows", []),
+                    "row_count": payload.get("row_count"),
+                    "truncated": payload.get("truncated", False),
+                }
+
+        candidates = []
+
+        for index, sql in enumerate(state["successful_queries"], 1):
+            query_id = f"query_{index}"
+
+            candidates.append(
+                {
+                    "query_id": query_id,
+                    "sql": sql,
+                    "observation": observations.get(query_id, {}),
+                }
+            )
+
+        prompt = (
+            "Select evidence that fully answers the question. "
+            "Successful execution alone does not establish correctness. "
+            "Check requested columns, aggregation, filters, and completeness. "
+            "Exploratory queries may not be valid answers. "
+            "Never invent a query identifier or a new SQL query. "
+            'Return only {"final_query_id": "query_N"} or '
+            '{"final_query_id": null} if evidence is insufficient.'
+        )
+
+        remaining = budget.max_runtime_seconds - (monotonic() - state["started_at"])
+
+        try:
+            response = model.invoke(
+                [
+                    SystemMessage(content=prompt),
+                    HumanMessage(
+                        content=json.dumps(
+                            {
+                                "question": state["question"],
+                                "candidates": candidates,
+                            },
+                            ensure_ascii=False,
+                        )
+                    ),
+                ],
+                allow_tools=False,
+                timeout=max(0.1, remaining),
+                config={"metadata": {"db_id": state["db_id"]}},
+            )
+        except Exception:
+            return {
+                "model_calls": state["model_calls"] + 1,
+                "termination_reason": "provider_error",
+            }
+
+        usage = response.usage_metadata or {}
+        tokens = usage.get("total_tokens")
+
+        updates = {
+            "messages": [response],
+            "model_calls": state["model_calls"] + 1,
+            "total_tokens": state["total_tokens"] + (tokens or 0),
+            "usage_missing": state["usage_missing"] + int(tokens is None),
+            "termination_reason": None,
+        }
+
+        reason = check_budget({**state, **updates}, budget)
+
+        if reason in ("runtime_limit", "token_limit"):
+            updates["termination_reason"] = reason
+
+        return updates
 
     def finalize(state):
         reason = state["termination_reason"]
@@ -219,6 +366,18 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET):
                 "termination_reason": "insufficient_evidence",
             }
 
+        if require_query_id:
+            valid, query_id = read_query_selection(
+                str(last_message.content),
+                state["successful_queries"],
+            )
+
+            if not valid or query_id is None or getattr(last_message, "tool_calls", []):
+                return {
+                    "answer": '{"final_query_id": null}',
+                    "termination_reason": "insufficient_evidence",
+                }
+
         return {
             "answer": str(last_message.content),
             "termination_reason": "completed",
@@ -228,6 +387,7 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET):
 
     graph.add_node("model", model_node)
     graph.add_node("tools", tool_node)
+    graph.add_node("select_evidence", select_evidence)
     graph.add_node("finalize", finalize)
 
     graph.add_edge(START, "model")
@@ -235,15 +395,24 @@ def build_agent(model, tools, budget=DEFAULT_BUDGET):
     graph.add_conditional_edges(
         "model",
         route_after_model,
-        {"tools": "tools", "finalize": "finalize"},
+        {
+            "tools": "tools",
+            "finalize": "finalize",
+            "select_evidence": "select_evidence",
+        },
     )
 
     graph.add_conditional_edges(
         "tools",
         route_after_tools,
-        {"model": "model", "finalize": "finalize"},
+        {
+            "model": "model",
+            "finalize": "finalize",
+            "select_evidence": "select_evidence",
+        },
     )
 
+    graph.add_edge("select_evidence", "finalize")
     graph.add_edge("finalize", END)
 
     return graph.compile()

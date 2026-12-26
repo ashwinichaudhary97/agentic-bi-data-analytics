@@ -12,13 +12,15 @@ REQUEST_INTERVAL = 6.5
 class RateLimitedModel:
     def __init__(self, model):
         self.model = model
+        self.bound_model = model
         self.last_request = None
 
     def bind_tools(self, tools):
-        self.model = self.model.bind_tools(tools)
+        self.bound_model = self.model.bind_tools(tools)
         return self
 
     def invoke(self, messages, **kwargs):
+        allow_tools = kwargs.pop("allow_tools", True)
         remaining = kwargs.pop("timeout", 60.0)
         started = monotonic()
 
@@ -38,7 +40,8 @@ class RateLimitedModel:
 
         self.last_request = monotonic()
 
-        return self.model.invoke(
+        active_model = self.bound_model if allow_tools else self.model
+        return active_model.invoke(
             messages,
             timeout=min(60.0, remaining),
             **kwargs,

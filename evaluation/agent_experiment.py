@@ -8,7 +8,7 @@ from time import monotonic, sleep
 from dotenv import load_dotenv
 
 from evaluation.evaluate import execute_sql, execution_match
-from src.agent import build_agent, run_agent
+from src.agent import build_agent, read_query_selection, run_agent
 from src.agent_model import REQUEST_INTERVAL, create_model
 from src.agent_state import DEFAULT_BUDGET
 from src.agent_tools import build_tools
@@ -16,7 +16,7 @@ from src.agent_tools import build_tools
 DATASET = Path("data/raw/bird/mini_dev_sqlite.jsonl")
 DATABASES = Path("data/raw/bird/minidev/MINIDEV/dev_databases")
 SELECTION = Path("data/cache/agent_diagnostic_selection.json")
-OUTPUT = Path("data/cache/agent_diagnostic_v2_results.jsonl")
+OUTPUT = Path("data/cache/agent_evidence_finalization_results.jsonl")
 
 OUTPUT_CONTRACT = """
 Benchmark output requirements:
@@ -42,28 +42,13 @@ def build_question(record):
 
 
 def select_final_sql(answer, successful_queries):
-    text = answer.strip()
+    valid, query_id = read_query_selection(answer, successful_queries)
 
-    if text.startswith("```") and text.endswith("```"):
-        lines = text.splitlines()
-        text = "\n".join(lines[1:-1])
-
-    try:
-        payload = json.loads(text)
-    except (TypeError, ValueError):
+    if not valid or query_id is None:
         return None
 
-    if not isinstance(payload, dict):
-        return None
-
-    query_id = payload.get("final_query_id")
-
-    if not isinstance(query_id, str):
-        return None
-
-    registry = {f"query_{index}": sql for index, sql in enumerate(successful_queries, start=1)}
-
-    return registry.get(query_id)
+    index = int(query_id.removeprefix("query_")) - 1
+    return successful_queries[index]
 
 
 def read_jsonl(path):
@@ -141,6 +126,7 @@ def evaluate_task(record, selection, signature):
         create_model(budget),
         tools,
         budget,
+        require_query_id=True,
     )
 
     started = monotonic()

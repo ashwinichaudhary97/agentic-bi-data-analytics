@@ -268,3 +268,84 @@ def test_security_failure_terminates(tools):
     assert result["model_calls"] == 1
     assert result["sql_attempts"] == 1
     assert not result["successful_queries"]
+
+
+def test_evidence_selection_after_sql_budget(tools):
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT SUM(amount) FROM sales"},
+                "call_1",
+            ),
+            AIMessage(content='{"final_query_id": "query_1"}'),
+        ]
+    )
+
+    result = run_agent(
+        build_agent(
+            model,
+            tools,
+            AgentBudget(max_sql_attempts=1),
+            require_query_id=True,
+        ),
+        "Total sales?",
+        "test",
+    )
+
+    assert result["termination_reason"] == "completed"
+    assert result["sql_attempts"] == 1
+    assert result["model_calls"] == 2
+    assert result["answer"] == '{"final_query_id": "query_1"}'
+
+
+def test_empty_final_response_recovers(tools):
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT SUM(amount) FROM sales"},
+                "call_1",
+            ),
+            AIMessage(content=""),
+            AIMessage(content='{"final_query_id": "query_1"}'),
+        ]
+    )
+
+    result = run_agent(
+        build_agent(model, tools, require_query_id=True),
+        "Total sales?",
+        "test",
+    )
+
+    assert result["termination_reason"] == "completed"
+    assert result["model_calls"] == 3
+    assert result["answer"] == '{"final_query_id": "query_1"}'
+
+
+def test_invalid_evidence_selection_abstains(tools):
+    model = ScriptedModel(
+        [
+            tool_call(
+                "execute_query",
+                {"sql": "SELECT SUM(amount) FROM sales"},
+                "call_1",
+            ),
+            AIMessage(content='{"final_query_id": "query_99"}'),
+        ]
+    )
+
+    result = run_agent(
+        build_agent(
+            model,
+            tools,
+            AgentBudget(max_sql_attempts=1),
+            require_query_id=True,
+        ),
+        "Total sales?",
+        "test",
+    )
+
+    assert result["termination_reason"] == "insufficient_evidence"
+    assert result["answer"] == '{"final_query_id": null}'
+    assert result["sql_attempts"] == 1

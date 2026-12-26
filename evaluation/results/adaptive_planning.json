@@ -1,0 +1,58 @@
+{
+  "experiment": "adaptive_analytical_planning",
+  "split": "development_diagnostic",
+  "heldout_evaluated": 0,
+  "selected_configuration": "E05",
+  "experiments": {
+    "E05": {
+      "evaluated": 20,
+      "correct": 8,
+      "execution_accuracy": 40.0,
+      "execution_success": 70.0,
+      "model_calls": 84,
+      "total_tokens": 253130,
+      "mean_runtime_seconds": 33.855,
+      "termination": {
+        "completed": 15,
+        "sql_attempt_limit": 4,
+        "provider_error": 1
+      },
+      "missing_final_evidence_with_successful_queries": 5,
+      "cache_sha256": "7393a9db416fe736b201a11c1ba560d7a6fd96323f3a3955615a651e7d930159",
+      "accepted": true
+    },
+    "E06-A": {
+      "evaluated": 20,
+      "correct": 7,
+      "execution_accuracy": 35.0,
+      "execution_success": 85.0,
+      "model_calls": 82,
+      "total_tokens": 229975,
+      "mean_runtime_seconds": 24.798,
+      "termination": {
+        "completed": 17,
+        "sql_attempt_limit": 3
+      },
+      "missing_final_evidence_with_successful_queries": 3,
+      "cache_sha256": "6dfb2cf8626deacee21d84fb5f2b95ff2a4b01ec38fe145dbb31377f0e9daf85",
+      "accepted": false
+    },
+    "E06-B": {
+      "evaluated": 20,
+      "correct": 6,
+      "execution_accuracy": 30.0,
+      "execution_success": 65.0,
+      "model_calls": 87,
+      "total_tokens": 281786,
+      "mean_runtime_seconds": 26.719,
+      "termination": {
+        "completed": 15,
+        "sql_attempt_limit": 5
+      },
+      "missing_final_evidence_with_successful_queries": 7,
+      "cache_sha256": "1be0df28a77c1379d1d3195421bbaf48d106d6194b9563865a90ce1f8e7a6a97",
+      "accepted": false
+    }
+  },
+  "decision": "Adaptive planning variants rejected because their execution accuracy declined. Evidence finalization requires a structural correction."
+}
